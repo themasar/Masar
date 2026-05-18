@@ -16,7 +16,7 @@ const Footer = () => {
   };
 
   return (
-    <motion.footer 
+    <motion.footer
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -28,15 +28,15 @@ const Footer = () => {
       </div>
 
       <div className="max-w-[1320px] mx-auto px-6 lg:px-10 relative z-10">
-        
-        <motion.div 
+
+        <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true }}
           className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-10 lg:gap-16 mb-16"
         >
-          
+
           {/* Brand & Socials (Rightmost logically, but spans 2 cols potentially) */}
           <motion.div variants={itemVariants} className="col-span-2 lg:col-span-2 text-right">
             <div className="mb-12 flex justify-start">
@@ -69,14 +69,14 @@ const Footer = () => {
             </ul>
           </motion.div>
 
-          <motion.div variants={itemVariants}>
+          {/* <motion.div variants={itemVariants}>
             <h4 className="text-white font-bold text-base mb-6">الموارد</h4>
             <ul className="space-y-5">
               <li><a href="#" className="text-gray-light hover:text-[#146EEC] hover:-translate-x-1 inline-block transition-all duration-300 text-sm">المكتبة</a></li>
               <li><a href="#" className="text-gray-light hover:text-[#146EEC] hover:-translate-x-1 inline-block transition-all duration-300 text-sm">المدونة</a></li>
               <li><a href="#" className="text-gray-light hover:text-[#146EEC] hover:-translate-x-1 inline-block transition-all duration-300 text-sm">مركز المساعدة</a></li>
             </ul>
-          </motion.div>
+          </motion.div> */}
 
           <motion.div variants={itemVariants}>
             <h4 className="text-white font-bold text-base mb-6">تواصل معنا</h4>
@@ -89,7 +89,7 @@ const Footer = () => {
         </motion.div>
 
         {/* Bottom bar */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}

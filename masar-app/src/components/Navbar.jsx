@@ -25,11 +25,10 @@ const Navbar = () => {
   return (
     <nav
       id="navbar"
-      className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-[#010C1D]/95 backdrop-blur-md shadow-lg shadow-black/20"
-          : "bg-transparent"
-      }`}
+      className={`fixed top-0 right-0 left-0 z-50 transition-all duration-300 ${scrolled
+        ? "bg-[#010C1D]/95 backdrop-blur-md shadow-lg shadow-black/20"
+        : "bg-transparent"
+        }`}
       style={{ height: "80px" }}
     >
       {/* Navbar top border when not scrolled */}
@@ -63,7 +62,7 @@ const Navbar = () => {
 
         {/* CTA Buttons */}
         <div className="hidden lg:flex items-center gap-3 border border-white/10 py-1.5 px-2 rounded-xl bg-navy-light/30 backdrop-blur-sm">
-          <Link
+          {/* <Link
             // to="/login"
             className="text-white hover:text-primary transition-colors text-[14px] font-medium px-4"
           >
@@ -74,7 +73,7 @@ const Navbar = () => {
             className="bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-lg text-[14px] font-semibold transition-all duration-300 shadow-[0_0_15px_rgba(20,110,236,0.3)]"
           >
             انشاء حساب
-          </Link>
+          </Link> */}
         </div>
 
         {/* Mobile Menu Toggle */}
