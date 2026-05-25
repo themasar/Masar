@@ -2,7 +2,7 @@ import { supabase } from "../lib/supabase";
 
 const BACKEND_URL =
   import.meta.env.VITE_BACKEND_API_URL ||
-  "https://masar-backend-production-a94e.up.railway.app/api/Recommend";
+  "https://themasar-masar.hf.space/recommend";
 
 export const submitAssessment = async (answers, email) => {
   const questionAnswersOnly = Object.fromEntries(

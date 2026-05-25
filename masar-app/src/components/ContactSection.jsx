@@ -34,7 +34,7 @@ const ContactSection = () => {
     setStatusMessage('');
 
     try {
-      const response = await fetch('https://masar-backend-production-a94e.up.railway.app/api/Email/send-message', {
+      const response = await fetch('https://themasar-masar.hf.space/api/Email/send-message', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -105,7 +105,7 @@ const ContactSection = () => {
                 className="w-full bg-[#E2E8F0] text-[#0F172A] placeholder-[#64748B] font-medium rounded-[16px] px-6 py-4 focus:outline-none focus:ring-2 focus:ring-[#146EEC] transition-all text-right"
               />
             </div>
-            
+
             <textarea
               placeholder="اكتب رسالتك هنا"
               rows={6}
