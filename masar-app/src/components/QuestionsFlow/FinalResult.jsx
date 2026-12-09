@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom"; // تمت الإضافة
 import {
   HiOutlineChevronRight,
   HiOutlineCheckCircle,
@@ -9,6 +10,7 @@ import { supabase } from "../../lib/supabase";
 import { TRACK_DETAILS, TRACK_OPTIONS } from "../../data/tracks";
 
 const FinalResult = ({ onRestart, result, onNavigate }) => {
+  const navigate = useNavigate(); // تمت الإضافة
   const [feedback, setFeedback] = useState(null);
   const [suggestedTrack, setSuggestedTrack] = useState("");
   const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
@@ -106,7 +108,7 @@ const FinalResult = ({ onRestart, result, onNavigate }) => {
         <button
           onClick={() => {
             onRestart();
-            onNavigate("/");
+            navigate("/"); // تم تعديلها لتشتغل صح
           }}
           className="flex items-center gap-2 text-white hover:text-[#94A3B8] transition-colors font-bold text-sm cursor-pointer"
         >
@@ -373,21 +375,18 @@ const FinalResult = ({ onRestart, result, onNavigate }) => {
       {/* Roadmap Button */}
       <div className="w-full max-w-[600px] mb-8 mx-auto relative group">
         <button
-          disabled
-          className="w-full bg-[#1E293B] text-[#64748B] py-3 rounded-xl font-bold text-sm md:text-base cursor-not-allowed"
+          onClick={() => navigate("/roadmap")} // تم تعديلها هنا
+          className="w-full bg-[#146EEC] hover:bg-[#0F5AC1] text-white py-3 rounded-xl font-bold text-sm md:text-base transition-colors cursor-pointer"
         >
-          عرض خارطة الطريق
+          عرض خريطة الطريق
         </button>
-        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-[#1E293B] text-white text-base px-3 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-          قريباً
-        </div>
       </div>
 
       {/* Global CTA */}
       <div className="w-full max-w-[600px] flex items-center justify-center border-t border-[#1E293B] pt-6 mb-10">
         <div className="relative group w-full sm:w-auto order-2 sm:order-1">
           <button
-            onClick={() => onNavigate("/#tracks")}
+            onClick={() => navigate("/#tracks")} // تم تعديلها هنا
             className="w-full sm:w-auto bg-[#146EEC] text-[#FFFFFF] py-3 px-8 rounded-xl font-bold transition-colors text-sm cursor-pointer hover:bg-[#0F5AC1]"
           >
             تصفح كل المسارات

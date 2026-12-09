@@ -1,38 +1,62 @@
 import { useState } from "react";
+import { supabase } from "../lib/supabase";
 
 const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setMessage("");
+
+    if (password !== confirmPassword) {
+      setError("كلمتا المرور غير متطابقتين");
+      return;
+    }
+
+    setLoading(true);
+
+    const { error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: window.location.origin },
+    });
+
+    setLoading(false);
+
+    if (signUpError) {
+      console.error("Signup error:", signUpError);
+      if (signUpError.code === "weak_password") {
+        setError("كلمة المرور ضعيفة، اختر كلمة مرور أقوى");
+      } else {
+        setError("حدثت مشكلة أثناء إنشاء الحساب، حاول مرة أخرى");
+      }
+      return;
+    }
+
+    // رسالة عامة بدون تأكيد إن الحساب اتعمل (حسب الدوكيومنت)
+    setMessage(
+      "إذا كان التسجيل ممكناً، سيتم إرسال رسالة تأكيد إلى بريدك الإلكتروني. يرجى مراجعة صندوق الوارد.",
+    );
+    setPassword("");
+    setConfirmPassword("");
+  };
 
   return (
-    <form className="flex flex-col gap-2 w-full pb-1" dir="rtl">
-      {/* NAME */}
-      <div className="flex gap-3 mt-2">
-        {/* FIRST NAME */}
-        <div className="flex-1 flex flex-col gap-1">
-          <label htmlFor="firstName" className="text-white text-xs">
-            الاسم الأول
-          </label>
-          <input
-            id="firstName"
-            className="w-full px-3 py-1.5 rounded-xl text-white text-sm bg-white/5 border border-white/15 outline-none transition-all placeholder-white/25 focus:border-white/40 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.05)]"
-          />
-        </div>
-
-        {/* LAST NAME */}
-        <div className="flex-1 flex flex-col gap-1">
-          <label htmlFor="lastName" className="text-white text-xs">
-            الاسم الأخير
-          </label>
-          <input
-            id="lastName"
-            className="w-full px-3 py-1.5 rounded-xl text-white text-sm bg-white/5 border border-white/15 outline-none transition-all placeholder-white/25 focus:border-white/40 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.05)]"
-          />
-        </div>
-      </div>
-
+    <form
+      className="flex flex-col gap-2 w-full pb-1"
+      dir="rtl"
+      onSubmit={handleSubmit}
+    >
       {/* EMAIL */}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 mt-2">
         <label className="text-white text-xs">البريد الإلكتروني</label>
         <div className="relative">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/35 pointer-events-none">
@@ -50,6 +74,9 @@ const RegisterForm = () => {
           </span>
           <input
             type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             placeholder="example@email.com"
             className="w-full px-3 py-2 pl-9 rounded-xl text-white text-sm bg-white/5 border border-white/15 outline-none transition-all placeholder-white/25 focus:border-white/40 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.05)]"
             style={{ direction: "ltr", textAlign: "left" }}
@@ -76,6 +103,10 @@ const RegisterForm = () => {
           </span>
           <input
             type={showPassword ? "text" : "password"}
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="w-full px-10 py-2 rounded-xl text-white text-sm bg-white/5 border border-white/15 outline-none transition-all focus:border-white/40 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.05)]"
             style={{ direction: "ltr" }}
             autoComplete="new-password"
@@ -134,6 +165,9 @@ const RegisterForm = () => {
           </span>
           <input
             type={showConfirmPassword ? "text" : "password"}
+            required
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
             className="w-full px-10 py-2 rounded-xl text-white text-sm bg-white/5 border border-white/15 outline-none transition-all focus:border-white/40 focus:shadow-[0_0_0_3px_rgba(255,255,255,0.05)]"
             style={{ direction: "ltr" }}
             autoComplete="new-password"
@@ -173,16 +207,23 @@ const RegisterForm = () => {
         </div>
       </div>
 
+      {/* Messages */}
+      {error && <p className="text-red-400 text-sm text-center">{error}</p>}
+      {message && (
+        <p className="text-green-400 text-sm text-center">{message}</p>
+      )}
+
       {/* SUBMIT */}
       <button
         type="submit"
-        className="w-full py-2.5 rounded-xl font-bold text-sm mt-1 transition-all hover:brightness-110 active:scale-[0.98] bg-[#AFDDFFBD] text-black"
+        disabled={loading}
+        className="w-full py-2.5 rounded-xl font-bold text-sm mt-1 transition-all hover:brightness-110 active:scale-[0.98] bg-[#AFDDFFBD] text-black disabled:opacity-60"
         style={{
           boxShadow:
             "0 4px 20px rgba(0,77,134,0.5), 0 0 0 1px rgba(255,255,255,0.1)",
         }}
       >
-        إنشاء حساب
+        {loading ? "جاري الإنشاء..." : "إنشاء حساب"}
       </button>
     </form>
   );
