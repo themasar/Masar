@@ -1,10 +1,84 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "../lib/supabase";
+
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+
+const fetchProfile = (token) =>
+  fetch(`${BACKEND_URL}/api/identity/profile`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
 
 const LoginForm = ({ onForgot }) => {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    // 1) Supabase login
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (authError) {
+      setLoading(false);
+      if (authError.code === "invalid_credentials") {
+        setError("البريد الإلكتروني أو كلمة المرور غير صحيحة");
+      } else if (authError.code === "email_not_confirmed") {
+        setError("يرجى تأكيد بريدك الإلكتروني أولاً من الرسالة التي وصلتك");
+      } else {
+        setError("تعذر الاتصال، حاول مرة أخرى");
+      }
+      return;
+    }
+
+    // مؤقتاً: لو لينك الباك اند لسه مش موجود، ندخل على الهوم مباشرة
+    if (!BACKEND_URL) {
+      setLoading(false);
+      navigate("/home");
+      return;
+    }
+
+    // 2) Check Masar profile through the backend
+    try {
+      let res = await fetchProfile(data.session.access_token);
+
+      if (res.status === 401) {
+        const { data: refreshed } = await supabase.auth.refreshSession();
+        if (refreshed?.session) {
+          res = await fetchProfile(refreshed.session.access_token);
+        }
+      }
+
+      if (res.ok) {
+        navigate("/home");
+      } else if (res.status === 404) {
+        // الدوكيومنت تقول Complete Profile، لحد ما نتأكد نروح للهوم
+        navigate("/home");
+      } else {
+        setError("حدثت مشكلة، حاول مرة أخرى");
+      }
+    } catch {
+      setError("تعذر الاتصال بالخادم، حاول مرة أخرى");
+    }
+
+    setLoading(false);
+  };
 
   return (
-    <form className="flex flex-col gap-4 w-full" dir="rtl">
+    <form
+      className="flex flex-col gap-4 w-full"
+      dir="rtl"
+      onSubmit={handleSubmit}
+    >
       {/* Email */}
       <div className="flex flex-col gap-3 mt-3">
         <label className="text-white/80 text-sm font-medium">
@@ -26,6 +100,9 @@ const LoginForm = ({ onForgot }) => {
           </span>
           <input
             type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             placeholder="example@email.com"
             className="w-full px-4 py-2.5 pl-10 rounded-xl text-white placeholder-white/30 outline-none transition-all"
             style={{
@@ -51,7 +128,6 @@ const LoginForm = ({ onForgot }) => {
       <div className="flex flex-col gap-1">
         <label className="text-white/80 text-sm font-medium">كلمة المرور</label>
         <div className="relative">
-          {/* Lock icon */}
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">
             <svg
               width="15"
@@ -68,6 +144,9 @@ const LoginForm = ({ onForgot }) => {
 
           <input
             type={showPassword ? "text" : "password"}
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="w-full px-10 py-2.5 rounded-xl text-white outline-none transition-all"
             style={{
               backgroundColor: "rgba(255,255,255,0.07)",
@@ -86,7 +165,6 @@ const LoginForm = ({ onForgot }) => {
             }}
           />
 
-          {/* Eye toggle */}
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
@@ -140,16 +218,20 @@ const LoginForm = ({ onForgot }) => {
         </label>
       </div>
 
+      {/* Error message */}
+      {error && <p className="text-red-400 text-sm text-center">{error}</p>}
+
       {/* Submit */}
       <button
         type="submit"
-        className="w-full py-2.5 rounded-xl font-bold text-base mt-1 transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer bg-[#AFDDFFBD] text-black"
+        disabled={loading}
+        className="w-full py-2.5 rounded-xl font-bold text-base mt-1 transition-all hover:brightness-110 active:scale-[0.98] cursor-pointer bg-[#AFDDFFBD] text-black disabled:opacity-60"
         style={{
           boxShadow:
             "0 4px 20px rgba(0,77,134,0.5), 0 0 0 1px rgba(255,255,255,0.1)",
         }}
       >
-        تسجيل الدخول
+        {loading ? "جاري الدخول..." : "تسجيل الدخول"}
       </button>
     </form>
   );
