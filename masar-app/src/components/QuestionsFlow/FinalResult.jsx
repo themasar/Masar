@@ -374,11 +374,17 @@ const FinalResult = ({ onRestart, result, onNavigate }) => {
 
       {/* Roadmap Button */}
       <div className="w-full max-w-[600px] mb-8 mx-auto relative group">
-        <button
+        {/* <button
           onClick={() => navigate("/roadmap")} // تم تعديلها هنا
           className="w-full bg-[#146EEC] hover:bg-[#0F5AC1] text-white py-3 rounded-xl font-bold text-sm md:text-base transition-colors cursor-pointer"
         >
           عرض خريطة الطريق
+        </button> */}
+        <button
+          onClick={() => navigate("/learning-style")}
+          className="w-full bg-[#146EEC] hover:bg-[#0F5AC1] text-white py-3 rounded-xl font-bold text-sm md:text-base transition-colors cursor-pointer"
+        >
+          اكتشف أسلوب تعلمك
         </button>
       </div>
 

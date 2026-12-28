@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
@@ -16,6 +17,8 @@ const LoginForm = ({ onForgot }) => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from || "/home";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -43,7 +46,7 @@ const LoginForm = ({ onForgot }) => {
     // مؤقتاً: لو لينك الباك اند لسه مش موجود، ندخل على الهوم مباشرة
     if (!BACKEND_URL) {
       setLoading(false);
-      navigate("/home");
+      navigate(redirectTo);;
       return;
     }
 
@@ -59,10 +62,10 @@ const LoginForm = ({ onForgot }) => {
       }
 
       if (res.ok) {
-        navigate("/home");
+        navigate(redirectTo);
       } else if (res.status === 404) {
         // الدوكيومنت تقول Complete Profile، لحد ما نتأكد نروح للهوم
-        navigate("/home");
+        navigate(redirectTo);
       } else {
         setError("حدثت مشكلة، حاول مرة أخرى");
       }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
 import { Link } from "react-router-dom";
+import UserMenu from "./UserMenu";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -63,17 +64,19 @@ const Navbar = () => {
         {/* CTA Buttons */}
         <div className="hidden lg:flex items-center gap-3 border border-white/10 py-1.5 px-2 rounded-xl bg-navy-light/30 backdrop-blur-sm">
           {/* <Link
-            // to="/login"
+            to="/login"
             className="text-white hover:text-primary transition-colors text-[14px] font-medium px-4"
           >
             تسجيل الدخول
           </Link>
           <Link
-            // to="/login"
+            to="/login"
+            state={{ tab: "register" }}
             className="bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-lg text-[14px] font-semibold transition-all duration-300 shadow-[0_0_15px_rgba(20,110,236,0.3)]"
           >
             انشاء حساب
           </Link> */}
+          <UserMenu />
         </div>
 
         {/* Mobile Menu Toggle */}
@@ -102,7 +105,7 @@ const Navbar = () => {
             </a>
           ))}
           <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
-            <Link
+            {/* <Link
               to="/login"
               onClick={() => setIsOpen(false)}
               className="block text-center text-white py-3 rounded-lg text-base font-medium hover:bg-white/5 transition-all"
@@ -115,7 +118,8 @@ const Navbar = () => {
               className="block text-center bg-primary text-white py-3 rounded-lg text-base font-semibold transition-all shadow-lg"
             >
               انشاء حساب
-            </Link>
+            </Link> */}
+            <UserMenu onNavigate={() => setIsOpen(false)} />
           </div>
         </div>
       </div>

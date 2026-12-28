@@ -11,6 +11,7 @@ import WhyMasar from "../components/WhyMasar";
 import CTASection from "../components/CTASection";
 import ContactSection from "../components/ContactSection";
 import Footer from "../components/Footer";
+import WelcomeMessage from "../components/WelcomeMessage";
 
 const HomePage = ({ onStartJourney }) => {
   const location = useLocation();
@@ -33,6 +34,7 @@ const HomePage = ({ onStartJourney }) => {
   return (
     <div className="min-h-screen bg-navy text-white font-cairo flex flex-col">
       <Navbar />
+      <WelcomeMessage />
       <main>
         <HeroSection onStartJourney={onStartJourney} />
         <FeaturesCards onStartJourney={onStartJourney} />

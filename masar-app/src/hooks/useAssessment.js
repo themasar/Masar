@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { submitAssessment } from "../services/assessmentService";
+import { supabase } from "../lib/supabase";
 
 export const useAssessment = ({ onComplete }) => {
   const [email, setEmail] = useState("");
-  const [flowState, setFlowState] = useState("email");
+  const [flowState, setFlowState] = useState("pre1");
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,7 +53,8 @@ export const useAssessment = ({ onComplete }) => {
     setIsSubmitting(true);
     const startTime = Date.now();
     try {
-      const result = await submitAssessment(answers, email);
+      const { data } = await supabase.auth.getSession();
+      const result = await submitAssessment(answers, data.session?.user.email);
       const elapsed = Date.now() - startTime;
       if (elapsed < 4000) {
         await new Promise((r) => setTimeout(r, 4000 - elapsed));

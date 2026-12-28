@@ -81,7 +81,7 @@ const QuestionsFlowContainer = ({ onBackToMain, onComplete }) => {
       </div>
     );
   }
-
+  const goBack = flowState === "pre1" ? onBackToMain : handlePrev;
   return (
     <section className="min-h-[100dvh] bg-[#061224] flex flex-col justify-center pt-[20px] md:pt-[40px] pb-4 px-4 relative z-20">
       <div className="absolute top-6 right-6 md:top-8 md:right-8 z-50 rtl:left-6 rtl:right-auto md:rtl:left-8 md:rtl:right-auto">
@@ -106,7 +106,7 @@ const QuestionsFlowContainer = ({ onBackToMain, onComplete }) => {
             <QuestionHeader
               currentStep={flowState === "pre1" ? 1 : 2}
               totalSteps={2}
-              onBack={handlePrev}
+              onBack={goBack}
               titleOverride="مرحلة ما قبل التقييم"
               subtitleOverride="نحتاج إلى معرفة وضعك الحالي لتوجيهك بشكل أفضل"
               hideProgressLine
@@ -122,14 +122,14 @@ const QuestionsFlowContainer = ({ onBackToMain, onComplete }) => {
                   flowState === "pre1"
                     ? { A: "نعم، حددت تراك", B: "لا، لسه بكتشف" }
                     : {
-                        A: "جربته وبدأت فيه فعلاً",
-                        B: "عجبني من الكلام اللي بسمعه عنه",
-                      }
+                      A: "جربته وبدأت فيه فعلاً",
+                      B: "عجبني من الكلام اللي بسمعه عنه",
+                    }
                 }
                 selectedOption={answers[flowState]}
                 onSelectOption={(val) => updateAnswer(flowState, val)}
                 onNext={() => handleNext(questionsData)}
-                onPrev={handlePrev}
+                onPrev={goBack}
                 onBackToMain={onBackToMain}
                 isLastQuestion={false}
               />

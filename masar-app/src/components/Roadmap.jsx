@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { supabase } from "../lib/supabase";
 import { useNavigate } from "react-router-dom"; // ضفنا ده عشان زر العودة
 import {
     FaHome, FaBookOpen, FaRegEdit, FaCalendarAlt, FaChartLine, FaCog, FaUser,
@@ -187,7 +188,25 @@ export default function Roadmap() {
     const [started, setStarted] = useState(false);
     const [shake, setShake] = useState(-1);
     const [bell, setBell] = useState({ dot: true, ring: false });
+    const [userName, setUserName] = useState("متعلّم مسار");
 
+    useEffect(() => {
+        const load = async () => {
+            const { data } = await supabase.auth.getSession();
+            if (!data.session) return;
+
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/identity/profile`, {
+                headers: { Authorization: `Bearer ${data.session.access_token}` },
+            });
+            if (!res.ok) return;
+
+            const { firstName, lastName } = await res.json();
+            const fullName = [firstName, lastName].filter(Boolean).join(" ");
+            if (fullName) setUserName(fullName);
+        };
+
+        load().catch(console.error);
+    }, []);
     const clickLesson = (k, l) => {
         if (l.unlocked || k === sel) return setSel(k);
         setShake(k);
@@ -216,7 +235,7 @@ export default function Roadmap() {
                     {/* الصورة الشخصية في القائمة الجانبية */}
                     <img src="/profile.jpg" alt="User" className="rm-avatar" />
                     <div>
-                        <div className="rm-user-name">متعلّم مسار</div>
+                        <div className="rm-user-name">{userName}</div>
                         <div className="rm-user-sub">الخطة المجانية</div>
                     </div>
                 </div>
@@ -227,7 +246,7 @@ export default function Roadmap() {
                     <div className="rm-top-user">
                         {/* الصورة الشخصية في الشريط العلوي */}
                         <img src="/profile.jpg" alt="User" className="rm-avatar" />
-                        <span>متعلّم مسار</span>
+                        <span>{userName}</span>
                     </div>
                     <div className="rm-top-actions">
                         <button
@@ -240,7 +259,7 @@ export default function Roadmap() {
                             <Bell size={16} />
                             {bell.dot && <span className="dot" />}
                         </button>
-                        
+
                         {/* زر العودة معدل عشان يروح على /home */}
                         <button className="rm-back" onClick={() => navigate("/home")}>
                             <ArrowLeft size={14} /> العودة للرئيسية

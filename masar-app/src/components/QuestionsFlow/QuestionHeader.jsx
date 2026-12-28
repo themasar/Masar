@@ -1,6 +1,6 @@
 import { HiOutlineChevronRight } from 'react-icons/hi2';
 
-const QuestionHeader = ({ currentStep, totalSteps, onBack, titleOverride, subtitleOverride, hideProgressLine }) => {
+const QuestionHeader = ({ currentStep, totalSteps, onBack, titleOverride, subtitleOverride, hideProgressLine, stepLabel = "تحديد الشخصية" }) => {
   const progressPercentage = ((currentStep - 1) / totalSteps) * 100;
 
   return (
@@ -20,12 +20,12 @@ const QuestionHeader = ({ currentStep, totalSteps, onBack, titleOverride, subtit
           <div className="flex items-center justify-between text-xs md:text-sm text-[#3B82F6] font-bold mb-2 px-1 mt-4">
             <span>{Math.round(progressPercentage)}% مكتمل</span>
             <span>السؤال {currentStep} من {totalSteps}</span>
-            <span>تحديد الشخصية</span>
+            <span>{stepLabel}</span>
           </div>
-          
+
           {/* Progress Bar */}
           <div className="w-full h-1.5 bg-[#1E293B] rounded-full overflow-hidden mb-6">
-            <div 
+            <div
               className="h-full bg-[#3B82F6] rounded-full transition-all duration-500 ease-out"
               style={{ width: `${progressPercentage}%` }}
             />

@@ -1,12 +1,14 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import LoginForm from "../components/LoginForm";
 import RegisterForm from "../components/RegisterForm";
 import ForgetPassword from "../components/ForgetPassword";
 import { robotImage } from "../assets/Images";
 
 const LoginPage = () => {
-  const [active, setActive] = useState("login");
+  const location = useLocation();
+  const [active, setActive] = useState(location.state?.tab || "login");
 
   const titles = {
     login: { h1: "مرحباً بعودتك !", p: "سجل دخولك للمتابعة إلى حسابك" },
@@ -72,21 +74,19 @@ const LoginPage = () => {
               <div className="flex bg-white/10 rounded-lg p-1 backdrop-blur-sm mt-4">
                 <button
                   onClick={() => setActive("login")}
-                  className={`flex-1 py-2 rounded-md text-sm font-medium transition-all duration-300 cursor-pointer ${
-                    active === "login"
+                  className={`flex-1 py-2 rounded-md text-sm font-medium transition-all duration-300 cursor-pointer ${active === "login"
                       ? "bg-[#AFDDFFBD] text-black shadow-md"
                       : "text-gray-400 hover:text-white"
-                  }`}
+                    }`}
                 >
                   تسجيل الدخول
                 </button>
                 <button
                   onClick={() => setActive("register")}
-                  className={`flex-1 py-2 rounded-md text-sm font-medium transition-all duration-300 cursor-pointer ${
-                    active === "register"
+                  className={`flex-1 py-2 rounded-md text-sm font-medium transition-all duration-300 cursor-pointer ${active === "register"
                       ? "bg-[#AFDDFFBD] text-black shadow-md"
                       : "text-gray-400 hover:text-white"
-                  }`}
+                    }`}
                 >
                   إنشاء حساب
                 </button>
