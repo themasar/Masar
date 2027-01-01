@@ -1,10 +1,11 @@
 import { supabase } from "../lib/supabase";
 
-const BACKEND_URL =
+const ANALYSIS_API_URL =
   import.meta.env.VITE_BACKEND_API_URL ||
   "https://themasar-masar.hf.space/recommend";
+const BACKEND_API_URL = import.meta.env.VITE_BACKEND_URL;
 
-export const submitAssessment = async (answers, email) => {
+export const submitAssessment = async (answers) => {
   const questionAnswersOnly = Object.fromEntries(
     Object.entries(answers).filter(([key]) => key !== "pre1" && key !== "pre2"),
   );
@@ -15,37 +16,53 @@ export const submitAssessment = async (answers, email) => {
     pre2: answers.pre2 || null,
   };
 
-  const response = await fetch(BACKEND_URL, {
+  // 1. Analyze the answers through the existing FastAPI service.
+  const analysisResponse = await fetch(ANALYSIS_API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 
-  if (!response.ok) {
-    throw new Error(`Backend error: ${response.status}`);
+  if (!analysisResponse.ok) {
+    throw new Error(`Assessment analysis failed: ${analysisResponse.status} ${await analysisResponse.text()}`);
   }
 
-  const backendData = await response.json();
+  const analysisResult = await analysisResponse.json();
 
-  const { data: insertedData, error } = await supabase
-    .from("user_assessments")
-    .insert([
-      {
-        email,
-        answers: payload,
-        result_track: backendData.track,
-        result_confidence: backendData.confidence,
-        result_traits: backendData.traits,
-        result_scores: backendData.scores,
-      },
-    ])
-    .select();
+  // 2. Get the authenticated Supabase access token.
+  const { data, error } = await supabase.auth.getSession();
 
-  if (error) {
-    console.error("Supabase insert error:", error);
+  if (error || !data.session?.access_token) {
+    throw new Error("You must be logged in to save the assessment.");
   }
 
-  return { ...backendData, dbId: insertedData?.[0]?.id || null };
+  if (!BACKEND_API_URL) {
+    throw new Error("VITE_BACKEND_URL is not configured.");
+  }
+
+  // 3. Persist the answers and analysis result through the ASP.NET API.
+  const saveResponse = await fetch(`${BACKEND_API_URL}/api/assessments/attempts`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${data.session.access_token}`,
+    },
+    body: JSON.stringify({
+      assessmentType: 1,
+      answers: payload,
+      result: analysisResult,
+    }),
+  });
+
+  if (!saveResponse.ok) {
+    throw new Error(
+      `Saving personality assessment failed: ${saveResponse.status} ${await saveResponse.text()}`,
+    );
+  }
+
+  const attemptId = await saveResponse.json();
+
+  return { ...analysisResult, attemptId };
 };
 
 export const submitFeedback = async (dbId, feedbackData) => {
